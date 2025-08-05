@@ -1,0 +1,111 @@
+// Générateur Prisma Client
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Configuration de la base de données PostgreSQL
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Utilisateur {
+  id           Int          @id @default(autoincrement())
+  nom          String
+  email        String       @unique
+  mot_de_passe String
+  avatar       String?
+  role         String
+  deleted      Boolean      @default(false)
+
+  admin        Admin?
+  agent        Agent?
+  etudiant     Etudiant?
+  historiques  Historique[]
+  affectations Affectation[] @relation("AgentEffectue")
+}
+
+model Admin {
+  id             Int         @id @default(autoincrement())
+  utilisateur_id Int         @unique
+  utilisateur    Utilisateur @relation(fields: [utilisateur_id], references: [id])
+}
+
+model Agent {
+  id             Int         @id @default(autoincrement())
+  utilisateur_id Int         @unique
+  utilisateur    Utilisateur @relation(fields: [utilisateur_id], references: [id])
+}
+
+model Etudiant {
+  id             Int         @id @default(autoincrement())
+  utilisateur_id Int         @unique
+  sexe           String
+  matricule      String      @unique
+  filiere        String
+  niveau         String
+  utilisateur    Utilisateur @relation(fields: [utilisateur_id], references: [id])
+  affectations   Affectation[]
+  historiques    Historique[]
+}
+
+model Bloc {
+  id          Int     @id @default(autoincrement())
+  nom_bloc    String
+  description String?
+  etages      Etage[]
+}
+
+model Etage {
+  id            Int     @id @default(autoincrement())
+  numero_etage  String
+  id_bloc       Int
+  bloc          Bloc    @relation(fields: [id_bloc], references: [id])
+  chambres      Chambre[]
+}
+
+model Chambre {
+  id         Int          @id @default(autoincrement())
+  code       String       @unique
+  numero     String
+  type       String
+  capacite   Int
+  etat       String
+  id_etage   Int
+  etage      Etage        @relation(fields: [id_etage], references: [id])
+  affectations Affectation[]
+  historiques Historique[]
+}
+
+model Affectation {
+  id               Int         @id @default(autoincrement())
+  etudiant_id      Int
+  chambre_id       Int
+  date_debut       DateTime
+  date_fin         DateTime
+  effectuee_par    Int
+  type_affectation String
+
+  etudiant   Etudiant     @relation(fields: [etudiant_id], references: [id])
+  chambre    Chambre      @relation(fields: [chambre_id], references: [id])
+  agent      Utilisateur  @relation("AgentEffectue", fields: [effectuee_par], references: [id])
+}
+
+model ModeleCodification {
+  id         Int     @id @default(autoincrement())
+  nom_modele String
+  deleted    Boolean @default(false)
+}
+
+model Historique {
+  id             Int         @id @default(autoincrement())
+  action         String
+  utilisateur_id Int
+  etudiant_id    Int
+  chambre_id     Int
+  date           DateTime
+
+  utilisateur  Utilisateur @relation(fields: [utilisateur_id], references: [id])
+  etudiant     Etudiant    @relation(fields: [etudiant_id], references: [id])
+  chambre      Chambre     @relation(fields: [chambre_id], references: [id])
+}

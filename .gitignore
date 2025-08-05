@@ -1,0 +1,5 @@
+
+/src/generated/prisma
+.env
+.env.exemple
+node_modules
